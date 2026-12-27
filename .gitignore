@@ -1,0 +1,70 @@
+# CLion / JetBrains
+.idea/
+
+# Build directories
+build/
+Build/
+build-*/
+Build-*/
+cmake-build-*/
+
+# CMake generated files
+CMakeFiles/
+CMakeCache.txt
+CMakeScripts/
+cmake_install.cmake
+install_manifest.txt
+CTestTestfile.cmake
+Makefile
+compile_commands.json
+CMakeLists.txt.user*
+CMakeUserPresets.json
+_deps/
+_CPack_Packages/
+
+# Compiled object files
+*.o
+*.obj
+*.lo
+*.slo
+
+# Precompiled headers
+*.gch
+*.pch
+
+# Static libraries
+*.a
+*.lib
+*.la
+*.lai
+
+# Shared libraries
+*.so
+*.so.*
+*.dylib
+*.dll
+
+# Executables
+*.exe
+*.out
+*.app
+
+# Debugging files
+*.pdb
+*.ilk
+*.dwo
+
+# Dependency files
+*.d
+
+# Temporary files
+*.tmp
+*.log
+*.bak
+*.swp
+
+# Testing
+Testing/
+
+# Package managers
+vcpkg_installed/
