@@ -19,9 +19,11 @@ namespace axiom {
             return Device{.type = DeviceType::CUDA, .index = idx};
         }
 
+        [[nodiscard]]
         constexpr bool is_cpu() const noexcept {
             return type == DeviceType::CPU;
         }
+        [[nodiscard]]
         constexpr bool is_cuda() const noexcept {
             return type == DeviceType::CUDA;
         }

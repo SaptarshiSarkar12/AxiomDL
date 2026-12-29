@@ -19,7 +19,15 @@ option(AXIOM_BUILD_TESTS "Build unit tests" ON)
 add_library(axiom_core
         src/core/storage.cpp
         src/core/tensor.cpp
+        src/ops/arithmetic.cpp
+        src/ops/creation.cpp
+        src/ops/reductions.cpp
+        src/ops/linalg.cpp
         src/backends/cpu/allocator.cpp
+        src/backends/cpu/arithmetic.cpp
+        src/backends/cpu/creation.cpp
+        src/backends/cpu/reductions.cpp
+        src/backends/cpu/linalg.cpp
 )
 target_include_directories(axiom_core
         PUBLIC include

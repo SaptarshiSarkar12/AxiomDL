@@ -30,7 +30,7 @@ namespace axiom {
         return t;
     }
 
-    Tensor Tensor::from_vector(std::span<const float> values, Shape shape, const Device device) {
+    Tensor Tensor::from_vector(const std::span<const float> values, Shape shape, const Device device) {
         if (!device.is_cpu()) {
             throw std::runtime_error("Tensor::from_vector only supports CPU for now");
         }
@@ -45,7 +45,11 @@ namespace axiom {
         return t;
     }
 
-    Tensor Tensor::transpose(std::int64_t dim0, std::int64_t dim1) const {
+    Tensor Tensor::from_vector(const std::initializer_list<float> values, Shape shape, const Device device) {
+        return from_vector(std::span(values.begin(), values.size()), std::move(shape), device);
+    }
+
+    Tensor Tensor::transpose(const std::int64_t dim0, const std::int64_t dim1) const {
         std::int64_t rank = ndim();
         auto normalise = [rank](std::int64_t dim) -> std::size_t {
             if (dim < 0) {
@@ -62,6 +66,54 @@ namespace axiom {
         auto impl = std::make_shared<TensorImpl>(*impl_);
         std::swap(impl->shape[d0], impl->shape[d1]);
         std::swap(impl->strides[d0], impl->strides[d1]);
+        return Tensor(std::move(impl));
+    }
+
+    Tensor Tensor::reshape(Shape new_shape) const {
+        const std::int64_t total = numel();
+        std::int64_t infer_idx = -1;
+        std::int64_t known_prod = 1;
+        bool has_zero = false;
+
+        for (std::size_t i = 0; i < new_shape.size(); ++i) {
+            const std::int64_t d = new_shape[i];
+            if (d == -1) {
+                if (infer_idx != -1) {
+                    throw std::invalid_argument("Only one dimension can be inferred (-1) in reshape");
+                }
+                infer_idx = static_cast<std::int64_t>(i);
+            } else if (d < 0) {
+                throw std::invalid_argument("Reshape dimensions must be >= -1");
+            } else if (d == 0) {
+                has_zero = true;
+                known_prod = 0;
+            } else if (!has_zero) {
+                if (known_prod > std::numeric_limits<std::int64_t>::max() / d) {
+                    throw std::overflow_error("Reshape element count overflows int64_t");
+                }
+                known_prod *= d;
+            }
+        }
+
+        if (infer_idx != -1) {
+            if (known_prod == 0) {
+                throw std::invalid_argument("Cannot infer dimension when another dimension is 0");
+            }
+            if (total % known_prod != 0) {
+                throw std::invalid_argument("Shape cannot be inferred for reshape: size mismatch");
+            }
+            new_shape[static_cast<std::size_t>(infer_idx)] = total / known_prod;
+        } else if (known_prod != total) {
+            throw std::invalid_argument("Reshape cannot change total number of elements");
+        }
+
+        if (!is_contiguous()) {
+            return contiguous().reshape(std::move(new_shape));
+        }
+
+        auto impl = std::make_shared<TensorImpl>(*impl_);
+        impl->strides = compute_contiguous_strides(new_shape);
+        impl->shape = std::move(new_shape);
         return Tensor(std::move(impl));
     }
 
