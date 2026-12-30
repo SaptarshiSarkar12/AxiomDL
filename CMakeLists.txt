@@ -23,6 +23,7 @@ add_library(axiom_core
         src/ops/creation.cpp
         src/ops/reductions.cpp
         src/ops/linalg.cpp
+        src/autograd/value.cpp
         src/backends/cpu/allocator.cpp
         src/backends/cpu/arithmetic.cpp
         src/backends/cpu/creation.cpp
